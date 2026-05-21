@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 
-<meta charset="UTF-8" />
+<meta charset="UTF-8"/>
 
 <meta
 name="viewport"
@@ -56,10 +56,6 @@ ROOT
 
 --border:#E2E8F0;
 
---success:#22C55E;
---warning:#FACC15;
---danger:#EF4444;
-
 }
 
 /* =========================
@@ -80,7 +76,7 @@ overflow:hidden;
 }
 
 /* =========================
-SPLASH SCREEN
+SPLASH
 ========================= */
 
 #splash{
@@ -110,26 +106,30 @@ transition:0.5s;
 
 .splash-logo{
 
-width:120px;
-height:120px;
-
-border-radius:30px;
-
-background:
-rgba(255,255,255,0.15);
+width:140px;
+height:140px;
 
 display:flex;
 align-items:center;
 justify-content:center;
 
-font-size:56px;
-
 margin-bottom:24px;
-
-backdrop-filter:blur(12px);
 
 animation:
 pulse 2s infinite;
+
+}
+
+.splash-logo img{
+
+width:100%;
+height:100%;
+object-fit:contain;
+
+border-radius:28px;
+
+box-shadow:
+0 20px 40px rgba(0,0,0,0.2);
 
 }
 
@@ -151,10 +151,10 @@ transform:scale(1);
 
 .splash-title{
 
-font-size:42px;
+font-size:44px;
 font-weight:800;
 
-margin-bottom:10px;
+margin-bottom:12px;
 
 }
 
@@ -467,6 +467,8 @@ margin-bottom:14px;
 
 transition:0.2s;
 
+background:white;
+
 }
 
 .activity-item:hover{
@@ -574,6 +576,7 @@ height:60vh;
 
 </style>
 </head>
+
 <body>
 
 <!-- =========================
@@ -583,7 +586,11 @@ SPLASH
 <div id="splash">
 
 <div class="splash-logo">
-<i class="fa-solid fa-location-dot"></i>
+
+<img
+src="https://raw.githubusercontent.com/yoviewibowo/serbat-se2026/main/icon-serbat-512.png"
+/>
+
 </div>
 
 <div class="splash-title">
@@ -654,10 +661,7 @@ CONTENT
 <div class="kpi-title">
 Total Presensi
 </div>
-<div
-class="kpi-value"
-id="totalPresence"
->
+<div class="kpi-value" id="totalPresence">
 0
 </div>
 </div>
@@ -666,10 +670,7 @@ id="totalPresence"
 <div class="kpi-title">
 PPL Aktif
 </div>
-<div
-class="kpi-value"
-id="pplActive"
->
+<div class="kpi-value" id="pplActive">
 0
 </div>
 </div>
@@ -678,10 +679,7 @@ id="pplActive"
 <div class="kpi-title">
 PML Aktif
 </div>
-<div
-class="kpi-value"
-id="pmlActive"
->
+<div class="kpi-value" id="pmlActive">
 0
 </div>
 </div>
@@ -690,10 +688,7 @@ id="pmlActive"
 <div class="kpi-title">
 Total Keluarga
 </div>
-<div
-class="kpi-value"
-id="keluargaTotal"
->
+<div class="kpi-value" id="keluargaTotal">
 0
 </div>
 </div>
@@ -702,10 +697,7 @@ id="keluargaTotal"
 <div class="kpi-title">
 Total Usaha
 </div>
-<div
-class="kpi-value"
-id="usahaTotal"
->
+<div class="kpi-value" id="usahaTotal">
 0
 </div>
 </div>
@@ -714,10 +706,7 @@ id="usahaTotal"
 <div class="kpi-title">
 GPS Warning
 </div>
-<div
-class="kpi-value"
-id="warningTotal"
->
+<div class="kpi-value" id="warningTotal">
 0
 </div>
 </div>
@@ -849,23 +838,41 @@ updateClock,
 updateClock();
 
 /* =========================
-KECAMATAN COLORS
+KECAMATAN COLOR
 ========================= */
 
-function getKecamatanColor(name){
+function getKecamatanColor(feature){
 
-const colors = {
+const kecamatan =
 
-'Pontianak Barat':'#F59E0B',
-'Pontianak Kota':'#3B82F6',
-'Pontianak Selatan':'#10B981',
-'Pontianak Tenggara':'#8B5CF6',
-'Pontianak Timur':'#EF4444',
-'Pontianak Utara':'#14B8A6'
+String(
+
+feature.properties.nmkecamatan ||
+
+feature.properties.kecamatan ||
+
+feature.properties.nmkec ||
+
+''
+
+)
+
+.trim()
+.toUpperCase();
+
+const colorMap = {
+
+'PONTIANAK BARAT':'#F59E0B',
+'PONTIANAK KOTA':'#3B82F6',
+'PONTIANAK SELATAN':'#10B981',
+'PONTIANAK TENGGARA':'#8B5CF6',
+'PONTIANAK TIMUR':'#EF4444',
+'PONTIANAK UTARA':'#14B8A6'
 
 };
 
-return colors[name] || '#FB8C00';
+return colorMap[kecamatan]
+|| '#FB8C00';
 
 }
 
@@ -891,12 +898,17 @@ style:(feature)=>({
 
 color:
 getKecamatanColor(
-feature.properties.nmkec
+feature
 ),
 
-weight:1,
+weight:2,
 
-fillOpacity:0.10
+fillColor:
+getKecamatanColor(
+feature
+),
+
+fillOpacity:0.08
 
 }),
 
@@ -905,6 +917,16 @@ onEachFeature:
 
 const props =
 feature.properties;
+
+const kecamatan =
+
+props.nmkecamatan ||
+
+props.kecamatan ||
+
+props.nmkec ||
+
+'-';
 
 layer.bindPopup(`
 
@@ -920,7 +942,7 @@ ${props.idsubsls || '-'}
 <br>
 
 Kecamatan:
-${props.nmkec || '-'}
+${kecamatan}
 
 `);
 
@@ -1005,6 +1027,10 @@ MARKER ICON
 ========================= */
 
 function getMarkerIcon(role){
+
+role = String(role)
+.trim()
+.toUpperCase();
 
 let color =
 '#3B82F6';
@@ -1132,23 +1158,53 @@ ${item.gps_accuracy} meter
 
 <br>
 
+${
+item.role === 'PML'
+
+?
+
+`
+
+PPL Didampingi:
+${item.ppl_didampingi || '-'}
+
+<br>
+
+Keluarga Didampingi:
+${item.keluarga_didampingi || 0}
+
+<br>
+
+Usaha Didampingi:
+${item.usaha_didampingi || 0}
+
+`
+
+:
+
+`
+
 PK:
-${item.pk_count}
+${item.pk_count || 0}
 
 <br>
 
 PU:
-${item.pu_count}
+${item.pu_count || 0}
 
 <br>
 
 LK:
-${item.lk_count}
+${item.lk_count || 0}
 
 <br>
 
 LU:
-${item.lu_count}
+${item.lu_count || 0}
+
+`
+
+}
 
 `);
 
@@ -1241,6 +1297,32 @@ ${item.gps_accuracy} meter
 
 <br>
 
+${
+item.role === 'PML'
+
+?
+
+`
+
+PPL Didampingi:
+${item.ppl_didampingi || '-'}
+
+<br>
+
+Keluarga Didampingi:
+${item.keluarga_didampingi || 0}
+
+<br>
+
+Usaha Didampingi:
+${item.usaha_didampingi || 0}
+
+`
+
+:
+
+`
+
 PK:
 ${item.pk_count || 0}
 
@@ -1258,6 +1340,10 @@ ${item.lk_count || 0}
 
 LU:
 ${item.lu_count || 0}
+
+`
+
+}
 
 </div>
 
@@ -1298,8 +1384,6 @@ let pk = 0;
 let pu = 0;
 let lk = 0;
 let lu = 0;
-
-const kecamatanMap = {};
 
 for(const item of result.data){
 
@@ -1353,6 +1437,41 @@ lu
 
 );
 
+/* =========================
+KECAMATAN CHART
+========================= */
+
+const kecamatanCounter = {};
+
+for(const item of result.data){
+
+const kec =
+
+String(
+item.kecamatan || 'LAINNYA'
+)
+.trim();
+
+if(!kecamatanCounter[kec]){
+
+kecamatanCounter[kec] = 0;
+
+}
+
+kecamatanCounter[kec]++;
+
+}
+
+const labels =
+Object.keys(
+kecamatanCounter
+);
+
+const values =
+Object.values(
+kecamatanCounter
+);
+
 if(kecamatanChart){
 
 kecamatanChart.destroy();
@@ -1372,23 +1491,41 @@ type:'bar',
 
 data:{
 
-labels:[
-'Pontianak Barat',
-'Pontianak Kota',
-'Pontianak Selatan'
-],
+labels:labels,
 
 datasets:[{
 
-label:'Aktivitas',
+label:'Jumlah Aktivitas',
 
-data:[
-pk,
-pu,
-lk
-]
+data:values,
+
+borderWidth:1
 
 }]
+
+},
+
+options:{
+
+responsive:true,
+
+plugins:{
+
+legend:{
+display:false
+}
+
+},
+
+scales:{
+
+y:{
+
+beginAtZero:true
+
+}
+
+}
 
 }
 
@@ -1454,5 +1591,6 @@ loadDashboard,
 );
 
 </script>
+
 </body>
 </html>
