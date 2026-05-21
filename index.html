@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+
+<meta charset="UTF-8" />
+
+<meta
+name="viewport"
+content="width=device-width, initial-scale=1.0"
+/>
+
+<title>
+SERBAT Dashboard SE2026
+</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+<link
+href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+rel="stylesheet"
+/>
+
+<link
+rel="stylesheet"
+href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+/>
+
+<link
+rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+/>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script
+src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+</script>
+
+<style>
+
+/* =========================
+ROOT
+========================= */
+
+:root{
+
+--primary:#FB8C00;
+--primary-dark:#EF6C00;
+
+--bg:#F5F7FB;
+--card:#FFFFFF;
+
+--text:#1E293B;
+--muted:#64748B;
+
+--border:#E2E8F0;
+
+--success:#22C55E;
+--warning:#FACC15;
+--danger:#EF4444;
+
+}
+
+/* =========================
+GLOBAL
+========================= */
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Inter',sans-serif;
+}
+
+body{
+background:var(--bg);
+color:var(--text);
+overflow:hidden;
+}
+
+/* =========================
+SPLASH SCREEN
+========================= */
+
+#splash{
+
+position:fixed;
+inset:0;
+
+background:
+linear-gradient(
+135deg,
+#FFA726,
+#FB8C00
+);
+
+display:flex;
+align-items:center;
+justify-content:center;
+flex-direction:column;
+
+z-index:999999;
+
+color:white;
+
+transition:0.5s;
+
+}
+
+.splash-logo{
+
+width:120px;
+height:120px;
+
+border-radius:30px;
+
+background:
+rgba(255,255,255,0.15);
+
+display:flex;
+align-items:center;
+justify-content:center;
+
+font-size:56px;
+
+margin-bottom:24px;
+
+backdrop-filter:blur(12px);
+
+animation:
+pulse 2s infinite;
+
+}
+
+@keyframes pulse{
+
+0%{
+transform:scale(1);
+}
+
+50%{
+transform:scale(1.05);
+}
+
+100%{
+transform:scale(1);
+}
+
+}
+
+.splash-title{
+
+font-size:42px;
+font-weight:800;
+
+margin-bottom:10px;
+
+}
+
+.splash-sub{
+
+opacity:0.92;
+
+}
+
+.loader{
+
+width:220px;
+height:10px;
+
+background:
+rgba(255,255,255,0.2);
+
+border-radius:999px;
+
+overflow:hidden;
+
+margin-top:28px;
+
+}
+
+.loader-bar{
+
+height:100%;
+width:0%;
+
+background:white;
+
+animation:
+loadbar 3s forwards;
+
+}
+
+@keyframes loadbar{
+
+100%{
+width:100%;
+}
+
+}
+
+/* =========================
+HEADER
+========================= */
+
+.header{
+
+padding:24px 28px;
+
+background:
+linear-gradient(
+135deg,
+#FFA726,
+#FB8C00
+);
+
+color:white;
+
+box-shadow:
+0 10px 30px rgba(0,0,0,0.08);
+
+}
+
+.header-top{
+
+display:flex;
+justify-content:space-between;
+align-items:center;
+
+gap:20px;
+flex-wrap:wrap;
+
+}
+
+.brand h1{
+
+font-size:42px;
+font-weight:800;
+
+}
+
+.brand p{
+
+margin-top:10px;
+opacity:0.94;
+
+}
+
+.header-right{
+
+display:flex;
+align-items:center;
+gap:14px;
+
+}
+
+.time-box{
+
+background:
+rgba(255,255,255,0.18);
+
+padding:14px 18px;
+
+border-radius:18px;
+
+font-weight:700;
+
+backdrop-filter:blur(10px);
+
+}
+
+.refresh-btn{
+
+border:none;
+
+padding:14px 18px;
+
+border-radius:18px;
+
+background:white;
+
+color:var(--primary-dark);
+
+font-weight:800;
+
+cursor:pointer;
+
+}
+
+/* =========================
+CONTAINER
+========================= */
+
+.container{
+
+padding:24px;
+
+height:calc(100vh - 130px);
+
+overflow:auto;
+
+}
+
+/* =========================
+KPI
+========================= */
+
+.kpi-grid{
+
+display:grid;
+
+grid-template-columns:
+repeat(auto-fit,minmax(220px,1fr));
+
+gap:18px;
+
+margin-bottom:22px;
+
+}
+
+.kpi-card{
+
+background:white;
+
+padding:24px;
+
+border-radius:28px;
+
+box-shadow:
+0 12px 30px rgba(0,0,0,0.06);
+
+position:relative;
+overflow:hidden;
+
+}
+
+.kpi-card::before{
+
+content:'';
+
+position:absolute;
+
+width:120px;
+height:120px;
+
+border-radius:50%;
+
+background:
+rgba(251,140,0,0.08);
+
+top:-40px;
+right:-40px;
+
+}
+
+.kpi-title{
+
+font-size:13px;
+color:var(--muted);
+
+margin-bottom:10px;
+
+}
+
+.kpi-value{
+
+font-size:40px;
+font-weight:800;
+
+color:var(--primary-dark);
+
+}
+
+/* =========================
+GRID
+========================= */
+
+.main-grid{
+
+display:grid;
+
+grid-template-columns:
+1.6fr 0.9fr;
+
+gap:22px;
+
+margin-bottom:22px;
+
+}
+
+.chart-grid{
+
+display:grid;
+
+grid-template-columns:
+1fr 1fr;
+
+gap:22px;
+
+}
+
+/* =========================
+CARD
+========================= */
+
+.card{
+
+background:white;
+
+padding:22px;
+
+border-radius:28px;
+
+box-shadow:
+0 12px 30px rgba(0,0,0,0.06);
+
+}
+
+.section-title{
+
+font-size:18px;
+font-weight:800;
+
+margin-bottom:18px;
+
+color:var(--primary-dark);
+
+}
+
+/* =========================
+MAP
+========================= */
+
+#map{
+
+height:72vh;
+
+border-radius:22px;
+
+overflow:hidden;
+
+}
+
+/* =========================
+ACTIVITY
+========================= */
+
+.activity-list{
+
+max-height:72vh;
+overflow:auto;
+
+padding-right:6px;
+
+}
+
+.activity-item{
+
+border:1px solid var(--border);
+
+border-radius:22px;
+
+padding:16px;
+
+margin-bottom:14px;
+
+transition:0.2s;
+
+}
+
+.activity-item:hover{
+
+transform:translateY(-2px);
+
+}
+
+.activity-top{
+
+display:flex;
+justify-content:space-between;
+align-items:center;
+
+margin-bottom:10px;
+
+gap:10px;
+
+}
+
+.activity-name{
+
+font-weight:800;
+
+}
+
+.role-badge{
+
+padding:6px 10px;
+
+border-radius:999px;
+
+font-size:12px;
+
+font-weight:700;
+
+}
+
+.role-ppl{
+
+background:#DBEAFE;
+color:#1D4ED8;
+
+}
+
+.role-pml{
+
+background:#FEF3C7;
+color:#B45309;
+
+}
+
+.role-koseka{
+
+background:#F3E8FF;
+color:#7E22CE;
+
+}
+
+.activity-meta{
+
+font-size:13px;
+line-height:1.9;
+
+color:var(--muted);
+
+}
+
+/* =========================
+FOOTER
+========================= */
+
+.footer{
+
+text-align:center;
+
+padding:26px;
+
+font-size:13px;
+
+color:var(--muted);
+
+}
+
+/* =========================
+RESPONSIVE
+========================= */
+
+@media(max-width:1024px){
+
+.main-grid,
+.chart-grid{
+
+grid-template-columns:1fr;
+
+}
+
+#map{
+
+height:60vh;
+
+}
+
+}
+
+</style>
+</head>
+<body>
+
+<!-- =========================
+SPLASH
+========================= -->
+
+<div id="splash">
+
+<div class="splash-logo">
+<i class="fa-solid fa-location-dot"></i>
+</div>
+
+<div class="splash-title">
+SERBAT
+</div>
+
+<div class="splash-sub">
+Memuat dashboard monitoring lapangan...
+</div>
+
+<div class="loader">
+<div class="loader-bar"></div>
+</div>
+
+</div>
+
+<!-- =========================
+HEADER
+========================= -->
+
+<div class="header">
+
+<div class="header-top">
+
+<div class="brand">
+
+<h1>SERBAT</h1>
+
+<p>
+Dashboard Monitoring Lapangan SE2026
+</p>
+
+</div>
+
+<div class="header-right">
+
+<div
+class="time-box"
+id="timeBox"
+>
+--:--:--
+</div>
+
+<button
+class="refresh-btn"
+onclick="loadDashboard()"
+>
+Refresh
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- =========================
+CONTENT
+========================= -->
+
+<div class="container">
+
+<!-- KPI -->
+
+<div class="kpi-grid">
+
+<div class="kpi-card">
+<div class="kpi-title">
+Total Presensi
+</div>
+<div
+class="kpi-value"
+id="totalPresence"
+>
+0
+</div>
+</div>
+
+<div class="kpi-card">
+<div class="kpi-title">
+PPL Aktif
+</div>
+<div
+class="kpi-value"
+id="pplActive"
+>
+0
+</div>
+</div>
+
+<div class="kpi-card">
+<div class="kpi-title">
+PML Aktif
+</div>
+<div
+class="kpi-value"
+id="pmlActive"
+>
+0
+</div>
+</div>
+
+<div class="kpi-card">
+<div class="kpi-title">
+Total Keluarga
+</div>
+<div
+class="kpi-value"
+id="keluargaTotal"
+>
+0
+</div>
+</div>
+
+<div class="kpi-card">
+<div class="kpi-title">
+Total Usaha
+</div>
+<div
+class="kpi-value"
+id="usahaTotal"
+>
+0
+</div>
+</div>
+
+<div class="kpi-card">
+<div class="kpi-title">
+GPS Warning
+</div>
+<div
+class="kpi-value"
+id="warningTotal"
+>
+0
+</div>
+</div>
+
+</div>
+
+<!-- MAIN GRID -->
+
+<div class="main-grid">
+
+<!-- MAP -->
+
+<div class="card">
+
+<div class="section-title">
+Peta Monitoring Lapangan
+</div>
+
+<div id="map"></div>
+
+</div>
+
+<!-- ACTIVITY -->
+
+<div class="card">
+
+<div class="section-title">
+Aktivitas Realtime
+</div>
+
+<div
+class="activity-list"
+id="activityList"
+></div>
+
+</div>
+
+</div>
+
+<!-- CHART -->
+
+<div class="chart-grid">
+
+<div class="card">
+
+<div class="section-title">
+Aktivitas per Kecamatan
+</div>
+
+<canvas id="kecamatanChart"></canvas>
+
+</div>
+
+<div class="card">
+
+<div class="section-title">
+Komposisi Aktivitas
+</div>
+
+<canvas id="activityChart"></canvas>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="footer">
+SERBAT Dashboard by yovie.wibowo
+</div>
+
+<script>
+
+/* =========================
+CONFIG
+========================= */
+
+const APPS_SCRIPT_URL =
+'https://script.google.com/macros/s/AKfycbz_X6U4krnGxFAc0PzZGdfE1Z9ablltBh3DHgq4r7UAtpCqMi6Zj7O2KOJv8F4760JI/exec';
+
+const GEOJSON_URL =
+'https://raw.githubusercontent.com/yoviewibowo/repowilkerstat6171/main/final_subsls_6171_2025-1.geojson';
+
+/* =========================
+MAP
+========================= */
+
+const map =
+L.map('map').setView(
+[-0.0263,109.3425],
+12
+);
+
+L.tileLayer(
+'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+{
+maxZoom:19,
+attribution:'© OpenStreetMap'
+}
+).addTo(map);
+
+let markerLayer =
+L.layerGroup().addTo(map);
+
+/* =========================
+CLOCK
+========================= */
+
+function updateClock(){
+
+document
+.getElementById(
+'timeBox'
+)
+.innerHTML =
+
+new Date()
+.toLocaleString(
+'id-ID'
+);
+
+}
+
+setInterval(
+updateClock,
+1000
+);
+
+updateClock();
+
+/* =========================
+KECAMATAN COLORS
+========================= */
+
+function getKecamatanColor(name){
+
+const colors = {
+
+'Pontianak Barat':'#F59E0B',
+'Pontianak Kota':'#3B82F6',
+'Pontianak Selatan':'#10B981',
+'Pontianak Tenggara':'#8B5CF6',
+'Pontianak Timur':'#EF4444',
+'Pontianak Utara':'#14B8A6'
+
+};
+
+return colors[name] || '#FB8C00';
+
+}
+
+/* =========================
+LOAD GEOJSON
+========================= */
+
+async function loadGeoJSON(){
+
+const response =
+await fetch(
+GEOJSON_URL
+);
+
+const geojson =
+await response.json();
+
+L.geoJSON(
+geojson,
+{
+
+style:(feature)=>({
+
+color:
+getKecamatanColor(
+feature.properties.nmkec
+),
+
+weight:1,
+
+fillOpacity:0.10
+
+}),
+
+onEachFeature:
+(feature,layer)=>{
+
+const props =
+feature.properties;
+
+layer.bindPopup(`
+
+<b>
+${props.namasubsls || '-'}
+</b>
+
+<br>
+
+IDSUBSLS:
+${props.idsubsls || '-'}
+
+<br>
+
+Kecamatan:
+${props.nmkec || '-'}
+
+`);
+
+}
+
+}
+).addTo(map);
+
+}
+
+/* =========================
+SUMMARY
+========================= */
+
+async function loadSummary(){
+
+const response =
+await fetch(
+
+`${APPS_SCRIPT_URL}?action=get_dashboard_summary`
+
+);
+
+const result =
+await response.json();
+
+if(!result.status){
+
+return;
+
+}
+
+const data =
+result.data;
+
+document
+.getElementById(
+'totalPresence'
+)
+.innerText =
+data.total_presence;
+
+document
+.getElementById(
+'pplActive'
+)
+.innerText =
+data.ppl_active;
+
+document
+.getElementById(
+'pmlActive'
+)
+.innerText =
+data.pml_active;
+
+document
+.getElementById(
+'keluargaTotal'
+)
+.innerText =
+data.total_keluarga;
+
+document
+.getElementById(
+'usahaTotal'
+)
+.innerText =
+data.total_usaha;
+
+document
+.getElementById(
+'warningTotal'
+)
+.innerText =
+data.warning;
+
+}
+
+/* =========================
+MARKER ICON
+========================= */
+
+function getMarkerIcon(role){
+
+let color =
+'#3B82F6';
+
+if(role === 'PML'){
+
+color =
+'#F59E0B';
+
+}
+
+if(role === 'KOSEKA'){
+
+color =
+'#8B5CF6';
+
+}
+
+return L.divIcon({
+
+html:`
+
+<div style="
+background:${color};
+width:18px;
+height:18px;
+border-radius:50% 50% 50% 0;
+transform:rotate(-45deg);
+border:2px solid white;
+box-shadow:0 4px 10px rgba(0,0,0,0.3);
+">
+</div>
+
+`,
+
+className:'',
+
+iconSize:[18,18],
+
+iconAnchor:[9,18]
+
+});
+
+}
+
+/* =========================
+POINTS
+========================= */
+
+async function loadPoints(){
+
+markerLayer.clearLayers();
+
+const response =
+await fetch(
+
+`${APPS_SCRIPT_URL}?action=get_dashboard_points`
+
+);
+
+const result =
+await response.json();
+
+if(!result.status){
+
+return;
+
+}
+
+for(const item of result.data){
+
+if(
+!item.latitude ||
+!item.longitude
+){
+
+continue;
+
+}
+
+const marker =
+L.marker(
+
+[
+item.latitude,
+item.longitude
+],
+
+{
+
+icon:
+getMarkerIcon(
+item.role
+)
+
+}
+
+);
+
+marker.bindPopup(`
+
+<b>
+${item.nama}
+</b>
+
+<br>
+
+Role:
+${item.role}
+
+<br>
+
+SubSLS:
+${item.idsubsls}
+
+<br>
+
+Presensi:
+${item.jenis_presensi}
+
+<br>
+
+GPS Accuracy:
+${item.gps_accuracy} meter
+
+<br>
+
+PK:
+${item.pk_count}
+
+<br>
+
+PU:
+${item.pu_count}
+
+<br>
+
+LK:
+${item.lk_count}
+
+<br>
+
+LU:
+${item.lu_count}
+
+`);
+
+marker.addTo(
+markerLayer
+);
+
+}
+
+}
+
+/* =========================
+LIVE ACTIVITY
+========================= */
+
+async function loadActivity(){
+
+const response =
+await fetch(
+
+`${APPS_SCRIPT_URL}?action=get_live_activity`
+
+);
+
+const result =
+await response.json();
+
+if(!result.status){
+
+return;
+
+}
+
+const container =
+document.getElementById(
+'activityList'
+);
+
+container.innerHTML = '';
+
+for(const item of result.data){
+
+let roleClass =
+'role-ppl';
+
+if(item.role === 'PML'){
+
+roleClass =
+'role-pml';
+
+}
+
+if(item.role === 'KOSEKA'){
+
+roleClass =
+'role-koseka';
+
+}
+
+container.innerHTML += `
+
+<div class="activity-item">
+
+<div class="activity-top">
+
+<div class="activity-name">
+${item.nama}
+</div>
+
+<div class="role-badge ${roleClass}">
+${item.role}
+</div>
+
+</div>
+
+<div class="activity-meta">
+
+SubSLS:
+${item.idsubsls}
+
+<br>
+
+Presensi:
+${item.jenis_presensi}
+
+<br>
+
+GPS:
+${item.gps_accuracy} meter
+
+<br>
+
+PK:
+${item.pk_count || 0}
+
+<br>
+
+PU:
+${item.pu_count || 0}
+
+<br>
+
+LK:
+${item.lk_count || 0}
+
+<br>
+
+LU:
+${item.lu_count || 0}
+
+</div>
+
+</div>
+
+`;
+
+}
+
+}
+
+/* =========================
+CHART
+========================= */
+
+let activityChart;
+let kecamatanChart;
+
+async function loadCharts(){
+
+const response =
+await fetch(
+
+`${APPS_SCRIPT_URL}?action=get_dashboard_points`
+
+);
+
+const result =
+await response.json();
+
+if(!result.status){
+
+return;
+
+}
+
+let pk = 0;
+let pu = 0;
+let lk = 0;
+let lu = 0;
+
+const kecamatanMap = {};
+
+for(const item of result.data){
+
+pk += Number(item.pk_count || 0);
+pu += Number(item.pu_count || 0);
+lk += Number(item.lk_count || 0);
+lu += Number(item.lu_count || 0);
+
+}
+
+if(activityChart){
+
+activityChart.destroy();
+
+}
+
+activityChart =
+new Chart(
+
+document.getElementById(
+'activityChart'
+),
+
+{
+
+type:'doughnut',
+
+data:{
+
+labels:[
+'PK',
+'PU',
+'LK',
+'LU'
+],
+
+datasets:[{
+
+data:[
+pk,
+pu,
+lk,
+lu
+]
+
+}]
+
+}
+
+}
+
+);
+
+if(kecamatanChart){
+
+kecamatanChart.destroy();
+
+}
+
+kecamatanChart =
+new Chart(
+
+document.getElementById(
+'kecamatanChart'
+),
+
+{
+
+type:'bar',
+
+data:{
+
+labels:[
+'Pontianak Barat',
+'Pontianak Kota',
+'Pontianak Selatan'
+],
+
+datasets:[{
+
+label:'Aktivitas',
+
+data:[
+pk,
+pu,
+lk
+]
+
+}]
+
+}
+
+}
+
+);
+
+}
+
+/* =========================
+LOAD DASHBOARD
+========================= */
+
+async function loadDashboard(){
+
+await loadSummary();
+
+await loadPoints();
+
+await loadActivity();
+
+await loadCharts();
+
+}
+
+/* =========================
+INIT
+========================= */
+
+async function initDashboard(){
+
+await loadGeoJSON();
+
+await loadDashboard();
+
+setTimeout(()=>{
+
+document
+.getElementById(
+'splash'
+)
+.style.opacity = '0';
+
+setTimeout(()=>{
+
+document
+.getElementById(
+'splash'
+)
+.style.display = 'none';
+
+},500);
+
+},2500);
+
+}
+
+initDashboard();
+
+setInterval(
+loadDashboard,
+30000
+);
+
+</script>
+</body>
+</html>
